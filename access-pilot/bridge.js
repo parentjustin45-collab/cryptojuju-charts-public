@@ -115,15 +115,19 @@ function cjCalcDiag(o,stage,detail=''){
   const generation=o.cjCalcGeneration||0;
   let d=o.cjCalcDiag;
   if(!d||d.generation!==generation||stage==='Changement'){
-   d={generation,start:performance.now(),events:[],last:'',ready:false,done:false};
+   d={generation,start:performance.now(),events:[],last:'',ready:false,rendered:false,invalidated:false};
    o.cjCalcDiag=d;
   }
-  if(d.done||(stage==='Chandelles prêtes'&&d.ready)||d.last===stage)return;
+  if(performance.now()-d.start>30000||(stage==='Chandelles prêtes'&&d.ready)||d.last===stage)return;
+  if(stage==='Fenêtre LIVE modifiée'){
+   if(d.invalidated)return;
+   d.invalidated=true;
+  }else if(d.rendered&&!d.invalidated)return;
   if(stage==='Chandelles prêtes')d.ready=true;
   d.last=stage;
   d.events.push('+'+((performance.now()-d.start)/1000).toFixed(2)+' s · '+stage+(detail?' · '+detail:''));
-  if(d.events.length>12)d.events.splice(1,1);
-  if(stage==='Rendu terminé')d.done=true;
+  if(d.events.length>18)d.events.splice(1,1);
+  if(stage==='Rendu terminé'){d.rendered=true;d.invalidated=false;}
   const drawer=o.el.querySelector('.drawer'),anchor=drawer?.querySelector('.cjAccessInfo');
   if(!anchor)return;
   let box=drawer.querySelector('.cjCalcDiag');
@@ -132,7 +136,7 @@ function cjCalcDiag(o,stage,detail=''){
    Object.assign(box.style,{whiteSpace:'pre-line',fontSize:'11px',lineHeight:'1.4',color:'#9bafaa',border:'1px solid #23452d',borderRadius:'7px',padding:'7px',margin:'6px 0'});
    anchor.insertAdjacentElement('afterend',box);
   }
-  box.textContent='Diagnostic indicateurs · 050\n'+d.events.join('\n');
+  box.textContent='Diagnostic indicateurs · 051\n'+d.events.join('\n');
  }catch(_){/* Timing diagnostics cannot interrupt normal chart calculations. */}
 }
 function cjMaybeCalculate(o){
@@ -141,9 +145,21 @@ function cjMaybeCalculate(o){
  cjCalcDiag(o,'Chandelles prêtes',String(o.data.length)+' barres');
  if(!ids.length){cjCalcDiag(o,'Attente des droits ou de la sélection');return;}
  const key=cjSnapshot(o), now=Date.now();
+ const snapshotLost=!!o.cjServerSnapshot&&o.cjServerSnapshot!==key;
+ if(snapshotLost)cjCalcDiag(o,'Fenêtre LIVE modifiée');
  if(o.cjCalcInFlight){cjCalcDiag(o,'Attente calcul en cours');return;}
  if(now<(o.cjCalcRetryAt||0)){cjCalcDiag(o,'Pause réponse serveur',Math.ceil((o.cjCalcRetryAt-now)/1000)+' s');return;}
- if(now-(o.cjCalcAt||0)<12000){cjCalcDiag(o,'Pause cadence',Math.ceil((12000-now+(o.cjCalcAt||0))/1000)+' s');return;}
+ // Only one extra early calculation per chart load, after an accepted snapshot
+ // loses alignment during the initial history-to-live transition. Never bypass
+ // the server retry deadline or shorten the steady-state cadence.
+ if(now-(o.cjCalcAt||0)<12000){
+  const age=now-o.cjCalcChangedAt;
+  if(!snapshotLost||o.cjCalcRecoveryLoadToken===o.loadToken||!Number.isFinite(age)||age<0||age>20000){
+   cjCalcDiag(o,'Pause cadence',Math.ceil((12000-now+(o.cjCalcAt||0))/1000)+' s');return;
+  }
+  o.cjCalcRecoveryLoadToken=o.loadToken;
+  cjCalcDiag(o,'Relance LIVE immédiate');
+ }
  const generation=o.cjCalcGeneration||0,closedFingerprint=cjClosedFingerprint(o.data,o.interval); o.cjCalcAt=now;o.cjCalcInFlight=true;
  const candles=o.data.slice(-600).map(({time,open,high,low,close,volume})=>({time,open,high,low,close,volume:Number(volume)||0}));
  // Never apply truncated output to different candle indices.
