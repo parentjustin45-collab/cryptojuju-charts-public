@@ -183,7 +183,7 @@ header .brand{min-width:0;overflow:hidden;text-overflow:ellipsis}
 <main id="grid"></main>
 <script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="./scan-scheduler.js?v=043"></script>
-<script src="./bridge.js?v=051"></script>
+<script src="./bridge.js?v=052"></script>
 <script src="./call-review.js?v=001"></script>
 <script src="./crosshair-sync.js?v=001"></script>
 <script>
@@ -1614,7 +1614,7 @@ pg.addEventListener("pointermove",e=>{
 function endPG(e){sy=null;sm=null;try{pg.releasePointerCapture(e.pointerId)}catch(_){}}
 pg.addEventListener("pointerup",endPG,{passive:false});
 pg.addEventListener("pointercancel",endPG,{passive:false});
-new ResizeObserver(()=>{ch.applyOptions({width:ce.clientWidth,height:ce.clientHeight});requestAnimationFrame(()=>drawSR(o));if(o.momCh){let me=o.el.querySelector(".momChart");o.momCh.applyOptions({width:me.clientWidth,height:me.clientHeight})}if(o.frankCh){let fe=o.el.querySelector(".frankChart");o.frankCh.applyOptions({width:fe.clientWidth,height:fe.clientHeight})}requestAnimationFrame(()=>{syncAxisGeometry(o);if(o.frankCh)syncLogicalRange(o.ch,o.frankCh,o);if(o.momCh)syncLogicalRange(o.ch,o.momCh,o);if(o.zCh)syncLogicalRange(o.ch,o.zCh,o);if(o.cipherCh)syncLogicalRange(o.ch,o.cipherCh,o)})}).observe(el);try{ch.timeScale().subscribeVisibleLogicalRangeChange(()=>requestAnimationFrame(()=>drawSR(o)))}catch(_){};el.querySelector(".indBtn").onclick=()=>el.querySelector(".drawer").classList.toggle("open");el.querySelector(".fs").onclick=()=>{el.classList.toggle("fullscreen");setTimeout(()=>ch.applyOptions({width:ce.clientWidth,height:ce.clientHeight}),40)};el.querySelectorAll("input[data-x]").forEach(x=>x.onchange=()=>{saveIndicatorState(o,x);renderIndicators(o)});restoreIndicatorState(o);cjApplyControls(o);el.querySelector(".sym").onchange=()=>load(o);el.querySelector(".tf").onchange=()=>load(o);load(o);return o}
+new ResizeObserver(()=>{ch.applyOptions({width:ce.clientWidth,height:ce.clientHeight});requestAnimationFrame(()=>drawSR(o));if(o.momCh){let me=o.el.querySelector(".momChart");o.momCh.applyOptions({width:me.clientWidth,height:me.clientHeight})}if(o.frankCh){let fe=o.el.querySelector(".frankChart");o.frankCh.applyOptions({width:fe.clientWidth,height:fe.clientHeight})}requestAnimationFrame(()=>{syncAxisGeometry(o);if(o.frankCh)syncLogicalRange(o.ch,o.frankCh,o);if(o.momCh)syncLogicalRange(o.ch,o.momCh,o);if(o.zCh)syncLogicalRange(o.ch,o.zCh,o);if(o.cipherCh)syncLogicalRange(o.ch,o.cipherCh,o)})}).observe(el);try{ch.timeScale().subscribeVisibleLogicalRangeChange(()=>requestAnimationFrame(()=>drawSR(o)))}catch(_){};el.querySelector(".indBtn").onclick=()=>el.querySelector(".drawer").classList.toggle("open");el.querySelector(".fs").onclick=()=>{el.classList.toggle("fullscreen");setTimeout(()=>ch.applyOptions({width:ce.clientWidth,height:ce.clientHeight}),40)};el.querySelectorAll("input[data-x]").forEach(x=>x.onchange=()=>{saveIndicatorState(o,x);cjIndicatorSelectionChanged(o,x);renderIndicators(o)});restoreIndicatorState(o);cjApplyControls(o);el.querySelector(".sym").onchange=()=>load(o);el.querySelector(".tf").onchange=()=>load(o);load(o);return o}
 /* V1.22.5 P3 — persistence + chart factory boundaries.
    Registered after declarations to prevent early-reference runtime failures. */
 cjModule("persistence",{
