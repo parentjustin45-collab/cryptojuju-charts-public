@@ -1,6 +1,16 @@
 /* Private chart pilot: parent is the account portal. No token, cookie, grant write
  * or arbitrary URL is ever accepted from the chart iframe. */
-const CJ_PORTAL_ORIGIN='https://cryptojuju-accounts-pilot.onrender.com';
+// Explicitly allow both branded and legacy portal origins during migration.
+const CJ_PORTAL_ORIGINS=Object.freeze(['https://cryptojuju-accounts-pilot.onrender.com','https://compte.cryptojujucharts.com']);
+let cjPortalOrigin=null;
+function cjPostToPortal(message){
+ const ancestor=window.location.ancestorOrigins?.[0];
+ if(ancestor&&!CJ_PORTAL_ORIGINS.includes(ancestor))return;
+ const target=cjPortalOrigin||ancestor;
+ if(target){window.parent.postMessage(message,target);return;}
+ // Browsers without ancestorOrigins: only the matching exact target receives the message.
+ for(const origin of CJ_PORTAL_ORIGINS)window.parent.postMessage(message,origin);
+}
 const CJ_ENGINE_IDS=Object.freeze(['speed','sr','momfusion','vector','frank','zscore','cipher','watchstate']);
 const CJ_TIERS=Object.freeze({speed:'free',sr:'free',momfusion:'free',vector:'premium',frank:'premium',zscore:'premium',cipher:'premium',watchstate:'beta'});
 let cjAllowed=new Set(),cjAccessUntil=0,cjAccessBusy=false,cjScannerAllowed=false;
@@ -16,14 +26,15 @@ function cjRpc(method,payload=null){
  return new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>{cjRequests.delete(id);reject(Error('TIMEOUT'))},15000);
   cjRequests.set(id,{timer,resolve,reject});
-  window.parent.postMessage({type:'CJ_CHART_REQUEST_V1',id,method,payload},CJ_PORTAL_ORIGIN);
+  cjPostToPortal({type:'CJ_CHART_REQUEST_V1',id,method,payload});
  });
 }
 window.addEventListener('message',event=>{
- if(event.origin!==CJ_PORTAL_ORIGIN||event.source!==window.parent)return;
+ if(!CJ_PORTAL_ORIGINS.includes(event.origin)||event.source!==window.parent||(cjPortalOrigin&&event.origin!==cjPortalOrigin))return;
  const m=event.data;
  if(m?.type!=='CJ_CHART_RESPONSE_V1'||typeof m.id!=='string')return;
  const pending=cjRequests.get(m.id);if(!pending)return;
+ cjPortalOrigin=event.origin;
  cjRequests.delete(m.id);clearTimeout(pending.timer);
  if(m.status===200)pending.resolve(m.data);else{const err=Error('ACCESS_'+String(m.status));if(m.status===429)err.retryAfter=Math.max(1,Math.min(65,Math.ceil(Number(m.data?.retryAfter)||60)));pending.reject(err);}
 });
@@ -124,7 +135,7 @@ let cjLastActivitySent=0;
 function cjActivity(e){
  if(!e.isTrusted||document.visibilityState!=='visible'||window.parent===window)return;
  const now=Date.now();if(now-cjLastActivitySent<5000)return;cjLastActivitySent=now;
- window.parent.postMessage({type:'CJ_CHART_ACTIVITY_V1'},CJ_PORTAL_ORIGIN);
+ cjPostToPortal({type:'CJ_CHART_ACTIVITY_V1'});
 }
 for(const type of ['pointerdown','pointermove','keydown','touchstart','wheel'])window.addEventListener(type,cjActivity,{capture:true,passive:true});
 
