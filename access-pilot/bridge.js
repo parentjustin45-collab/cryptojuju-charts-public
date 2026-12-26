@@ -64,7 +64,7 @@ function cjApplyControls(o){
 }
 function cjClearAccess(){
  cjAllowed=new Set();cjAccessUntil=0;cjScannerAllowed=false;cjReviewManifest=null;cjForgetScan();
- for(const o of cards){o.cjCipherMemory=null;o.cjServerResults=null;o.cjServerSnapshot=null;o.cjCalcGeneration=(o.cjCalcGeneration||0)+1;cjApplyControls(o);if(!o.cjLoading)cjRenderLayers(o);}
+ for(const o of cards){cjClearSelectionRequest(o);o.cjCipherMemory=null;o.cjServerResults=null;o.cjServerSnapshot=null;o.cjCalcGeneration=(o.cjCalcGeneration||0)+1;cjApplyControls(o);if(!o.cjLoading)cjRenderLayers(o);}
 }
 async function cjRefreshAccess(){
  if(cjAccessBusy)return;cjAccessBusy=true;
@@ -114,7 +114,7 @@ function cjCalcDiag(o,stage,detail=''){
  try{
   const generation=o.cjCalcGeneration||0;
   let d=o.cjCalcDiag;
-  if(!d||d.generation!==generation||stage==='Changement'){
+  if(!d||d.generation!==generation||stage==='Changement'||stage==='Sélection modifiée'){
    d={generation,start:performance.now(),events:[],last:'',ready:false,rendered:false,invalidated:false};
    o.cjCalcDiag=d;
   }
@@ -136,29 +136,57 @@ function cjCalcDiag(o,stage,detail=''){
    Object.assign(box.style,{whiteSpace:'pre-line',fontSize:'11px',lineHeight:'1.4',color:'#9bafaa',border:'1px solid #23452d',borderRadius:'7px',padding:'7px',margin:'6px 0'});
    anchor.insertAdjacentElement('afterend',box);
   }
-  box.textContent='Diagnostic indicateurs · 051\n'+d.events.join('\n');
+  box.textContent='Diagnostic indicateurs · 052\n'+d.events.join('\n');
  }catch(_){/* Timing diagnostics cannot interrupt normal chart calculations. */}
+}
+// Coalesce rapid manual activations. Keep existing authorized results while
+// the next complete selection is calculated; never shorten the ordinary poll.
+const CJ_SELECTION_DEBOUNCE_MS=300, CJ_SELECTION_MIN_GAP_MS=750;
+function cjClearSelectionRequest(o){
+ clearTimeout(o.cjCalcSelectionTimer);o.cjCalcSelectionTimer=null;
+ o.cjCalcSelectionPending=false;o.cjCalcSelectionDueAt=0;
+}
+function cjIndicatorSelectionChanged(o,input){
+ if(!input?.checked||input.disabled||!cjPermitted(input.dataset.x))return;
+ cjCalcDiag(o,'Sélection modifiée');
+ o.cjCalcSelectionPending=true;
+ const now=Date.now();
+ o.cjCalcSelectionDueAt=Math.max(now+CJ_SELECTION_DEBOUNCE_MS,(o.cjCalcAt||0)+CJ_SELECTION_MIN_GAP_MS);
+ clearTimeout(o.cjCalcSelectionTimer);
+ o.cjCalcSelectionTimer=setTimeout(()=>{
+  o.cjCalcSelectionTimer=null;cjMaybeCalculate(o);
+ },Math.max(0,o.cjCalcSelectionDueAt-now));
 }
 function cjMaybeCalculate(o){
  if(o.cjLoading||!o.data.length||getComputedStyle(o.el).display==='none')return;
  const ids=CJ_ENGINE_IDS.filter(id=>cjPermitted(id)&&o.el.querySelector('[data-x="'+id+'"]')?.checked);
  cjCalcDiag(o,'Chandelles prêtes',String(o.data.length)+' barres');
- if(!ids.length){cjCalcDiag(o,'Attente des droits ou de la sélection');return;}
+ if(!ids.length){cjClearSelectionRequest(o);cjCalcDiag(o,'Attente des droits ou de la sélection');return;}
  const key=cjSnapshot(o), now=Date.now();
  const snapshotLost=!!o.cjServerSnapshot&&o.cjServerSnapshot!==key;
+ // A response already covering every selected indicator needs no extra call.
+ if(o.cjCalcSelectionPending&&!o.cjCalcInFlight&&o.cjServerSnapshot===key&&ids.every(id=>Object.hasOwn(o.cjServerResults||{},id)))cjClearSelectionRequest(o);
+ const selectionPending=o.cjCalcSelectionPending===true;
  if(snapshotLost)cjCalcDiag(o,'Fenêtre LIVE modifiée');
  if(o.cjCalcInFlight){cjCalcDiag(o,'Attente calcul en cours');return;}
  if(now<(o.cjCalcRetryAt||0)){cjCalcDiag(o,'Pause réponse serveur',Math.ceil((o.cjCalcRetryAt-now)/1000)+' s');return;}
+ if(selectionPending&&now<o.cjCalcSelectionDueAt){cjCalcDiag(o,'Regroupement sélection');return;}
  // Only one extra early calculation per chart load, after an accepted snapshot
  // loses alignment during the initial history-to-live transition. Never bypass
  // the server retry deadline or shorten the steady-state cadence.
  if(now-(o.cjCalcAt||0)<12000){
   const age=now-o.cjCalcChangedAt;
-  if(!snapshotLost||o.cjCalcRecoveryLoadToken===o.loadToken||!Number.isFinite(age)||age<0||age>20000){
+  const liveRecovery=snapshotLost&&o.cjCalcRecoveryLoadToken!==o.loadToken&&Number.isFinite(age)&&age>=0&&age<=20000;
+  if(!selectionPending&&!liveRecovery){
    cjCalcDiag(o,'Pause cadence',Math.ceil((12000-now+(o.cjCalcAt||0))/1000)+' s');return;
   }
-  o.cjCalcRecoveryLoadToken=o.loadToken;
-  cjCalcDiag(o,'Relance LIVE immédiate');
+  if(liveRecovery){
+   o.cjCalcRecoveryLoadToken=o.loadToken;
+   cjCalcDiag(o,'Relance LIVE immédiate');
+  }
+ }
+ if(selectionPending){
+  cjClearSelectionRequest(o);cjCalcDiag(o,'Relance sélection immédiate');
  }
  const generation=o.cjCalcGeneration||0,closedFingerprint=cjClosedFingerprint(o.data,o.interval); o.cjCalcAt=now;o.cjCalcInFlight=true;
  const candles=o.data.slice(-600).map(({time,open,high,low,close,volume})=>({time,open,high,low,close,volume:Number(volume)||0}));
@@ -182,7 +210,8 @@ function cjMaybeCalculate(o){
        !m.results||Object.keys(m.results).length!==ids.length||ids.some(id=>!Object.hasOwn(m.results,id)||!cjPermitted(id))){cjCalcDiag(o,'Réponse non conforme');return;}
   if(ids.includes('cipher')&&o.el.querySelector('[data-x="cipher"]')?.checked&&cjReconcileCipher(o,m.results.cipher,closedFingerprint)){cjCalcDiag(o,'Réconciliation Cipher');return;}
   o.cjServerSnapshot=key;o.cjServerResults=m.results;o.cjClosedFingerprint=closedFingerprint;cjRenderLayers(o);
-  cjCalcDiag(o,'Rendu terminé');
+  const moreSelected=o.cjCalcSelectionPending&&CJ_ENGINE_IDS.some(id=>cjPermitted(id)&&o.el.querySelector('[data-x="'+id+'"]')?.checked&&!Object.hasOwn(m.results,id));
+  cjCalcDiag(o,moreSelected?'Rendu partiel':'Rendu terminé');
  }).catch(err=>{
   if(generation===(o.cjCalcGeneration||0))cjCalcDiag(o,'Erreur',(/^ACCESS_\d{3}$/.test(err.message)?err.message:err.message==='TIMEOUT'?'TIMEOUT':'CLIENT')+' · '+String(Date.now()-now)+' ms');
   // Respect the server's Retry-After, including when the user changes charts.
@@ -196,8 +225,8 @@ function cjMaybeCalculate(o){
   o.cjServerResults=null;o.cjServerSnapshot=null;cjRenderLayers(o);
  }).finally(()=>{
   o.cjCalcInFlight=false;
-  // A new chart may already be ready while the previous request was in flight.
-  if(generation!==(o.cjCalcGeneration||0))cjMaybeCalculate(o);
+  // A new chart or selection may be waiting for this request to finish.
+  if(generation!==(o.cjCalcGeneration||0)||o.cjCalcSelectionPending)cjMaybeCalculate(o);
  });
 }
 // Separate pilot storage: no production watchlist, indicator or layout changes.
