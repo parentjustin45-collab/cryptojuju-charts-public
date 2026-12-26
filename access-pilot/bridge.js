@@ -1,0 +1,144 @@
+/* Private chart pilot: parent is the account portal. No token, cookie, grant write
+ * or arbitrary URL is ever accepted from the chart iframe. */
+const CJ_PORTAL_ORIGIN='https://cryptojuju-accounts-pilot.onrender.com';
+const CJ_ENGINE_IDS=Object.freeze(['speed','sr','momfusion','vector','frank','zscore','cipher','watchstate']);
+const CJ_TIERS=Object.freeze({speed:'free',sr:'free',momfusion:'free',vector:'premium',frank:'premium',zscore:'premium',cipher:'premium',watchstate:'beta'});
+let cjAllowed=new Set(),cjAccessUntil=0,cjAccessBusy=false,cjScannerAllowed=false;
+let cjReviewManifest=null;
+function cjReviewAccess(){return Date.now()<cjAccessUntil?cjReviewManifest:null;}
+function cjScannerPermitted(){return cjScannerAllowed&&Date.now()<cjAccessUntil;}
+let cjHistoryGeneration=0;
+function cjForgetScan(){cjHistoryGeneration++;cjScanScheduler.clearResults();cjPilotStorage.removeItem("cjSignalHistory124");cjPilotStorage.removeItem("cjSignalSnapshot124");}
+const cjRequests=new Map();
+function cjRpc(method,payload=null){
+ if(window.parent===window)return Promise.reject(Error('VISITOR'));
+ const id=crypto.randomUUID();
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{cjRequests.delete(id);reject(Error('TIMEOUT'))},15000);
+  cjRequests.set(id,{timer,resolve,reject});
+  window.parent.postMessage({type:'CJ_CHART_REQUEST_V1',id,method,payload},CJ_PORTAL_ORIGIN);
+ });
+}
+window.addEventListener('message',event=>{
+ if(event.origin!==CJ_PORTAL_ORIGIN||event.source!==window.parent)return;
+ const m=event.data;
+ if(m?.type!=='CJ_CHART_RESPONSE_V1'||typeof m.id!=='string')return;
+ const pending=cjRequests.get(m.id);if(!pending)return;
+ cjRequests.delete(m.id);clearTimeout(pending.timer);
+ if(m.status===200)pending.resolve(m.data);else{const err=Error('ACCESS_'+String(m.status));if(m.status===429)err.retryAfter=Math.max(1,Math.min(65,Math.ceil(Number(m.data?.retryAfter)||60)));pending.reject(err);}
+});
+function cjPermitted(id){return Date.now()<cjAccessUntil&&cjAllowed.has(id)&&CJ_ENGINE_IDS.includes(id);}
+function cjSnapshot(o){return [o.loadToken,o.interval,o.data.length,o.data[0]?.time,o.data.at(-1)?.time].join('|')}
+function cjResult(o,id){
+ const r=cjPermitted(id)&&o.el.querySelector('[data-x="'+id+'"]')?.checked&&o.cjServerSnapshot===cjSnapshot(o)&&o.cjServerResults?.[id]||null;
+ if(r&&(id==='cipher'||id==='watchstate')&&o.cjClosedFingerprint!==cjClosedFingerprint(o.data,o.interval))return null;
+ return r;
+}
+function cjClosedFingerprint(candles,interval){
+ const step=intervalSeconds(interval),cutoff=bucketTime(Math.floor(Date.now()/1000),interval);
+ return candles.filter(b=>b.time<cutoff&&b.time+step<=Date.now()/1000).map(b=>[b.time,b.open,b.high,b.low,b.close,b.volume].join(',')).join('|');
+}
+function cjApplyControls(o){
+ for(const input of o.el.querySelectorAll('input[data-x]')){
+  const id=input.dataset.x,label=input.closest('label'),known=Object.hasOwn(CJ_TIERS,id);
+  if(!known){input.checked=false;input.disabled=true;label.hidden=true;continue;}
+  const permitted=cjPermitted(id);
+  input.disabled=!permitted;if(!permitted)input.checked=false;
+  let tag=label.querySelector('.cjAccessTag');if(!tag){tag=document.createElement('small');tag.className='cjAccessTag';label.append(tag);}
+  tag.textContent=CJ_ENGINE_IDS.includes(id)?permitted?'':'🔒 '+(CJ_TIERS[id]==='free'?'Compte gratuit':CJ_TIERS[id]==='beta'?'Bêta':'Premium'):'Migration serveur';
+ }
+ o.cjScannerAccess?.();o.cjReviewRefresh?.();
+ const info=o.el.querySelector('.cjAccessInfo');
+ if(info)info.textContent=cjAllowed.size&&Date.now()<cjAccessUntil?'Accès validés par le serveur · actualisation des calculs toutes les 12 secondes au maximum. WATCH est réservé à la bêta.':'Mode visiteur · aucun indicateur. Connectez-vous au portail pour accéder aux outils autorisés.';
+}
+function cjClearAccess(){
+ cjAllowed=new Set();cjAccessUntil=0;cjScannerAllowed=false;cjReviewManifest=null;cjForgetScan();
+ for(const o of cards){o.cjCipherMemory=null;o.cjServerResults=null;o.cjServerSnapshot=null;o.cjCalcGeneration=(o.cjCalcGeneration||0)+1;cjApplyControls(o);if(!o.cjLoading)cjRenderLayers(o);}
+}
+async function cjRefreshAccess(){
+ if(cjAccessBusy)return;cjAccessBusy=true;
+ try{
+  const m=await cjRpc('access');
+  if(m?.version!=='2'||!Array.isArray(m.indicators)||m.indicators.length!==8)throw Error('MANIFEST');
+  const next=new Set(m.indicators.filter(i=>i.allowed===true&&Object.hasOwn(CJ_TIERS,i.id)&&i.tier===CJ_TIERS[i.id]).map(i=>i.id));
+  const changed=[...new Set([...next,...cjAllowed])].some(id=>next.has(id)!==cjAllowed.has(id));
+  cjScannerAllowed=m.scannerAdvanced===true&&m.premium===true;if(!cjScannerAllowed)cjForgetScan();
+  cjAllowed=next;cjAccessUntil=Date.now()+35000;
+  const review=m.callReview;
+  cjReviewManifest=m.beta===true&&review&&/^[a-f0-9]{64}$/.test(review.buildSha256||'')&&Array.isArray(review.indicators)&&review.indicators.length>0&&review.indicators.every(i=>['vector','speed','frank','momfusion','cipher'].includes(i)&&next.has(i))?{buildSha256:review.buildSha256,indicators:[...new Set(review.indicators)]}:null;
+  for(const o of cards){
+   cjApplyControls(o);
+   restoreIndicatorState(o,true);
+   if(changed){o.cjCipherMemory=null;o.cjServerResults=null;o.cjServerSnapshot=null;o.cjCalcGeneration=(o.cjCalcGeneration||0)+1;o.cjCalcAt=0;if(!o.cjLoading)renderIndicators(o)}
+  }
+ }catch(err){if(!/ACCESS_429/.test(err.message)||Date.now()>=cjAccessUntil)cjClearAccess()}finally{cjAccessBusy=false}
+}
+// Never substitute an intrabar reading or repair a different chart. Server
+// reconciliation contains only audited Bitunix close bars; require the same
+// closed snapshot still on screen and recalculate every selected indicator.
+function cjReconcileCipher(o,output,fingerprint){
+ const bars=output?.reconcile;
+ if(output?.status!=='unverified'||!Array.isArray(bars)||!bars.length||bars.length>2||
+    !String(o.historySource||'').startsWith('Bitunix')||fingerprint!==cjClosedFingerprint(o.data,o.interval))return false;
+ const step=intervalSeconds(o.interval),cutoff=bucketTime(Math.floor(Date.now()/1000),o.interval);
+ const closed=o.data.filter(b=>b.time<cutoff),lastTimes=new Set(closed.slice(-2).map(b=>b.time)),byTime=new Map();
+ if(closed.at(-1)?.time!==cutoff-step)return false;
+ for(const b of bars){
+  if(!b||!lastTimes.has(b.time)||byTime.has(b.time)||b.time<cutoff-2*step||
+     ![b.open,b.high,b.low,b.close,b.volume].every(Number.isFinite)||Math.min(b.open,b.high,b.low,b.close)<=0||
+     Math.max(b.open,b.high,b.low,b.close)>1e12||b.high<Math.max(b.open,b.close)||b.low>Math.min(b.open,b.close)||b.volume<0||b.volume>1e20)return false;
+  byTime.set(b.time,{time:b.time,open:b.open,high:b.high,low:b.low,close:b.close,volume:b.volume});
+ }
+ const next=o.data.map(b=>byTime.get(b.time)||b);
+ if(cjClosedFingerprint(next,o.interval)===fingerprint)return false;
+ const range=o.ch.timeScale().getVisibleLogicalRange();
+ o.data=next;o.cs.setData(next);
+ if(range)o.ch.timeScale().setVisibleLogicalRange(range);
+ o.cjServerResults=null;o.cjServerSnapshot=null;
+ cjRenderLayers(o);
+ return true;
+}
+function cjMaybeCalculate(o){
+ if(o.cjLoading||!o.data.length||getComputedStyle(o.el).display==='none')return;
+ const ids=CJ_ENGINE_IDS.filter(id=>cjPermitted(id)&&o.el.querySelector('[data-x="'+id+'"]')?.checked);
+ if(!ids.length)return;
+ const key=cjSnapshot(o), now=Date.now();
+ if(o.cjCalcInFlight||now-(o.cjCalcAt||0)<12000)return;
+ const generation=o.cjCalcGeneration||0,closedFingerprint=cjClosedFingerprint(o.data,o.interval); o.cjCalcAt=now;o.cjCalcInFlight=true;
+ const candles=o.data.slice(-600).map(({time,open,high,low,close,volume})=>({time,open,high,low,close,volume:Number(volume)||0}));
+ // Never apply truncated output to different candle indices.
+ if(candles.length!==o.data.length){o.cjCalcInFlight=false;return;}
+ cjRpc('calculate',{ids,interval:o.interval,candles,symbol:o.el.querySelector('.sym').value}).then(m=>{
+  if(generation!==(o.cjCalcGeneration||0)||key!==cjSnapshot(o)||m?.version!=='1'||m.interval!==o.interval||m.candleCount!==candles.length||m.lastTime!==candles.at(-1).time||
+       !m.results||Object.keys(m.results).length!==ids.length||ids.some(id=>!Object.hasOwn(m.results,id)||!cjPermitted(id)))return;
+  if(ids.includes('cipher')&&o.el.querySelector('[data-x="cipher"]')?.checked&&cjReconcileCipher(o,m.results.cipher,closedFingerprint))return;
+  o.cjServerSnapshot=key;o.cjServerResults=m.results;o.cjClosedFingerprint=closedFingerprint;cjRenderLayers(o);
+ }).catch(err=>{if(generation!==(o.cjCalcGeneration||0))return;if(/ACCESS_40[13]/.test(err.message)){cjClearAccess();void cjRefreshAccess();return;}o.cjServerResults=null;o.cjServerSnapshot=null;cjRenderLayers(o)}).finally(()=>{o.cjCalcInFlight=false});
+}
+// Separate pilot storage: no production watchlist, indicator or layout changes.
+const cjPilotStorage=Object.create(null);
+Object.defineProperties(cjPilotStorage,{getItem:{value:k=>Object.hasOwn(cjPilotStorage,k)?cjPilotStorage[k]:null},setItem:{value:(k,v)=>{cjPilotStorage[k]=String(v)}},removeItem:{value:k=>{delete cjPilotStorage[k]}}});
+
+// Only foreground, trusted human input counts toward the portal's idle timer.
+let cjLastActivitySent=0;
+function cjActivity(e){
+ if(!e.isTrusted||document.visibilityState!=='visible'||window.parent===window)return;
+ const now=Date.now();if(now-cjLastActivitySent<5000)return;cjLastActivitySent=now;
+ window.parent.postMessage({type:'CJ_CHART_ACTIVITY_V1'},CJ_PORTAL_ORIGIN);
+}
+for(const type of ['pointerdown','pointermove','keydown','touchstart','wheel'])window.addEventListener(type,cjActivity,{capture:true,passive:true});
+
+// OS sleep/browser freeze can outlast the 35 s entitlement lease. Revalidate
+// immediately when the same iframe becomes active; never extend the lease or
+// touch the account idle timer without actual authenticated/user activity.
+let cjLastResumeCheck=0;
+function cjResumeAccess(){
+ if(document.visibilityState!=='visible'||window.parent===window)return;
+ const now=Date.now();
+ if(now>=cjAccessUntil&&cjAllowed.size)cjClearAccess();
+ if(now-cjLastResumeCheck<3000)return;
+ cjLastResumeCheck=now;void cjRefreshAccess();
+}
+document.addEventListener('visibilitychange',cjResumeAccess);
+window.addEventListener('focus',cjResumeAccess);
+window.addEventListener('pageshow',cjResumeAccess);

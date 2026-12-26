@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-15I1diXPQxrgbqRffcz7YChO60wm9MEvBlCGsEFbtO8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cryptojuju-api.onrender.com https://fapi.bitunix.com https://api.bitget.com https://www.okx.com https://fapi.binance.com wss://fapi.bitunix.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>CryptoJuju Charts — Graphiques crypto, scanner 24 h et indicateurs</title>
+<meta name="description" content="CryptoJuju Charts : graphiques crypto en direct, scanner 24 h et indicateurs CryptoJuju pour explorer le marché. Usage éducatif, sans gain garanti.">
+<link rel="canonical" href="https://cryptojujucharts.com/">
+<meta property="og:title" content="CryptoJuju Charts — Graphiques crypto, scanner 24 h et indicateurs">
+<meta property="og:description" content="CryptoJuju Charts : graphiques crypto en direct, scanner 24 h et indicateurs CryptoJuju pour explorer le marché. Usage éducatif, sans gain garanti.">
+<meta property="og:url" content="https://cryptojujucharts.com/">
+<meta property="og:image" content="https://cryptojujucharts.com/img/og-preview.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_CA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CryptoJuju Charts — Graphiques crypto, scanner 24 h et indicateurs">
+<meta name="twitter:description" content="CryptoJuju Charts : graphiques crypto en direct, scanner 24 h et indicateurs CryptoJuju pour explorer le marché. Usage éducatif, sans gain garanti.">
+<meta name="twitter:image" content="https://cryptojujucharts.com/img/og-preview.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/img/icon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"CryptoJuju Charts","url":"https://cryptojujucharts.com/","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"fr-CA","description":"Graphiques crypto, scanner 24 h et indicateurs CryptoJuju. Outil de divertissement et d'apprentissage; aucun gain n'est garanti.","publisher":{"@type":"Organization","name":"CryptoJuju","url":"https://cryptojujucharts.com/","email":"cryptojujucharts@gmail.com"}},{"@type":"Organization","name":"CryptoJuju","url":"https://cryptojujucharts.com/","email":"cryptojujucharts@gmail.com","contactPoint":{"@type":"ContactPoint","email":"cryptojujucharts@gmail.com","contactType":"customer support","availableLanguage":"French"}}]}
+</script>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect x=%226%22 y=%226%22 width=%2252%22 height=%2252%22 rx=%2211%22 fill=%22%23020504%22/%3E%3Cg transform=%22translate(12 12) scale(.62)%22%3E%3Cpath d=%22M27 17H18v21c0 8 5 11 11 11%22 fill=%22none%22 stroke=%22%2339ff88%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M45 17v21c0 8-5 11-12 11%22 fill=%22none%22 stroke=%22%2339ff88%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M34 14v9M42 10v16M50 16v13%22 stroke=%22%23b8ffcf%22 stroke-width=%222%22/%3E%3Cpath d=%22M31 18h6M39 14h6M47 20h6%22 stroke=%22%2339ff88%22 stroke-width=%224%22/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--bg:#020504;--panel:#050a08;--panel2:#0a120e;--line:#173326;--text:#eef8f1;--muted:#7f9b89;--accent:#39ff88;--green:#39ff88;--red:#ff5c78;--yellow:#eaff62}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;overflow:hidden}
+header{height:58px;display:flex;align-items:center;gap:7px;padding:6px 9px;border-bottom:1px solid var(--line);background:#030806}
+.brand{font-weight:850;margin-right:auto;white-space:nowrap}.brand span{color:var(--accent)}.ver{font-size:10px;color:var(--muted)}
+button,select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 8px}
+button{cursor:pointer}.layout{display:flex;align-items:center;gap:4px}.layout button.active{border-color:var(--accent);background:#0b2618}
+#grid{height:calc(100vh - 52px);display:grid;gap:2px;background:var(--line)}
+#grid.one{grid-template-columns:1fr;grid-template-rows:1fr}#grid.two{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
+#grid.four{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.card{min-width:0;min-height:0;background:var(--panel);position:relative;display:flex;flex-direction:column}.card.fullscreen{position:fixed;inset:0;z-index:100;display:flex!important}
+.toolbar{height:42px;display:flex;align-items:center;gap:5px;padding:5px;border-bottom:1px solid var(--line);overflow:auto;white-space:nowrap}.toolbar select{padding:5px 6px}.indBtn{margin-left:auto;border-color:#24633f}.fs{min-width:33px}
+.chartWrap{position:relative;flex:1;min-height:0}.chart{position:absolute;inset:0;touch-action:none}.priceGesture{position:absolute;right:0;top:0;bottom:0;width:72px;z-index:22;touch-action:none;background:transparent}.watermark{position:absolute;z-index:4;left:12px;top:10px;pointer-events:none}.wmSymbol{font-size:17px;font-weight:800;color:#eef8f1}.wmTf{font-size:12px;color:var(--muted);margin-left:6px}.ohlc{font-size:10px;color:#88a995;margin-top:3px}.countdown{position:absolute;z-index:6;right:8px;top:8px;padding:5px 8px;border:1px solid #39527a;border-radius:7px;background:#06100beF;color:#eef8f1;font-size:11px;font-weight:850;pointer-events:none}.countdown b{color:var(--accent)}
+.drawer{position:absolute;z-index:80;right:7px;top:45px;width:275px;max-width:calc(100vw - 14px);background:#050c09;border:1px solid var(--line);border-radius:10px;padding:10px;display:none;box-shadow:0 15px 40px #0009}.drawer.open{display:block}.drawer h3{font-size:14px;margin:2px 0 7px}.row{display:flex;align-items:center;gap:8px;padding:7px 2px}.row input{accent-color:var(--accent)}
+.hint{font-size:10px;color:var(--muted);padding:4px 8px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:space-between}.ws{font-weight:850}.live{color:var(--green)}.off{color:var(--red)}.wait{color:var(--yellow)}
+@media(max-width:760px){header{height:48px;padding:4px 5px;gap:4px;flex-wrap:nowrap}.brand{font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis}.ver{font-size:8px}.layout{display:flex;flex-shrink:0;gap:2px}.layout button{padding:5px 7px;min-width:32px}#reset{flex-shrink:0;padding:6px 8px;font-size:10px}#grid{height:calc(100vh - 48px)}#grid.two{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.toolbar{height:38px;padding:3px;gap:3px}.toolbar select,.toolbar button{font-size:10px;padding:5px}.wmSymbol{font-size:13px}.wmTf{font-size:10px}.ohlc{font-size:8px}.watermark{left:7px;top:7px}.hint{font-size:8px;padding:3px 5px;flex-wrap:wrap}}
+
+.watchBtn{border-color:#24633f}.watchDrawer{position:absolute;z-index:40;left:7px;top:45px;width:340px;max-width:calc(100vw - 14px);max-height:min(72vh,620px);background:#050c09;border:1px solid var(--line);border-radius:10px;padding:9px;display:none;box-shadow:0 15px 40px #0009}.watchDrawer.open{display:flex;flex-direction:column}.watchSearch{width:100%;background:#030806;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:13px;outline:none}.watchMeta{font-size:10px;color:var(--muted);padding:7px 2px 5px}.watchList{overflow:auto;min-height:80px}.watchItem{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;background:transparent;border:0;border-bottom:1px solid #143122;border-radius:0;padding:8px 5px}.watchItem:active{background:#0b1d13}.watchTicker{font-weight:850;font-size:12px}.watchType{font-size:9px;color:var(--muted)}.watchEmpty{padding:18px 5px;text-align:center;color:var(--muted);font-size:11px}@media(max-width:760px){.watchDrawer{top:41px;width:calc(100vw - 14px);max-height:68vh}.watchSearch{font-size:12px;padding:8px}.watchItem{padding:7px 4px}}
+
+.srOverlay{position:absolute;inset:0;z-index:3;pointer-events:none}.momPane{height:0;display:none;position:relative;border-top:1px solid var(--line);background:#050a08}.card.mom-on .chartWrap{flex:1 1 68%}.card.mom-on .momPane{display:block;height:32%;min-height:120px}.momChart{position:absolute;inset:0;touch-action:none}.momDivOverlay{position:absolute;inset:0;z-index:4;pointer-events:none}.momPriceGesture{position:absolute;right:0;top:0;bottom:0;width:72px;z-index:22;touch-action:none;background:transparent}.momBadge{position:absolute;left:7px;top:5px;z-index:5;font-size:9px;font-weight:800;color:#88a995;pointer-events:none}
+.frankPane{height:0;display:none;position:relative;border-top:1px solid var(--line);background:#050a08}
+.card.frank-on .chartWrap{flex:1 1 68%}
+.card.frank-on .frankPane{display:block;height:32%;min-height:120px}
+.card.mom-on.frank-on .chartWrap{flex:1 1 50%}
+.card.mom-on.frank-on .momPane,.card.mom-on.frank-on .frankPane{display:block;height:25%;min-height:105px}
+.frankChart{position:absolute;inset:0;touch-action:none}
+.frankPriceGesture{position:absolute;right:0;top:0;bottom:0;width:72px;z-index:22;touch-action:none;background:transparent}
+.frankBadge{position:absolute;left:7px;top:5px;z-index:5;font-size:9px;font-weight:800;color:#88a995;pointer-events:none}
+
+
+
+.zPane{height:0;display:none;position:relative;border-top:1px solid var(--line);background:#050a08}.card.z-on .zPane{display:block;height:32%;min-height:120px}.zChart{position:absolute;inset:0;touch-action:none}.zPriceGesture{position:absolute;right:0;top:0;bottom:0;width:72px;z-index:22;touch-action:none;background:transparent}.zBadge{position:absolute;left:7px;top:5px;z-index:5;font-size:9px;font-weight:800;color:#88a995;pointer-events:none}.card.z-on .chartWrap{flex:1 1 68%}.card.frank-on.z-on .chartWrap,.card.mom-on.z-on .chartWrap{flex:1 1 50%}.card.frank-on.z-on .frankPane,.card.frank-on.z-on .zPane,.card.mom-on.z-on .momPane,.card.mom-on.z-on .zPane{height:25%;min-height:105px}
+/* V1.16.25 — Mobile Full Height: use the real visible viewport on phones. Desktop geometry is unchanged. */
+@media(max-width:760px){
+  html,body{width:100%;height:100%;height:100dvh;overscroll-behavior:none}
+  body{position:fixed;inset:0}
+  #grid{height:calc(100dvh - 48px);min-height:0}
+  #grid.one{grid-template-rows:minmax(0,1fr)}
+  #grid.one .card{height:100%;min-height:0}
+  #grid.one .chartWrap{min-height:0}
+  #grid.one .card.frank-on .chartWrap,#grid.one .card.mom-on .chartWrap{flex:1 1 auto}
+  #grid.one .card.frank-on .frankPane,#grid.one .card.mom-on .momPane{flex:0 0 32%;height:auto;min-height:110px}
+  #grid.one .card.mom-on.frank-on .chartWrap{flex:1 1 auto}
+  #grid.one .card.mom-on.frank-on .momPane,#grid.one .card.mom-on.frank-on .frankPane{flex:0 0 25%;height:auto;min-height:96px}
+  #grid.one .card.z-on .chartWrap{flex:1 1 auto}
+  #grid.one .card.z-on .zPane{flex:0 0 32%;height:auto;min-height:110px}
+  #grid.one .card.frank-on.z-on .frankPane,#grid.one .card.frank-on.z-on .zPane,#grid.one .card.mom-on.z-on .momPane,#grid.one .card.mom-on.z-on .zPane{flex:0 0 25%;height:auto;min-height:96px}
+}
+
+
+/* V1.17.2 — Scanner responsive: drawer mobile / side column desktop */
+.scanBtn{border-color:#24633f}.scanDrawer{position:absolute;z-index:45;right:7px;top:45px;width:350px;max-width:calc(100vw - 14px);max-height:min(76vh,680px);background:#050c09;border:1px solid var(--line);border-radius:10px;padding:9px;display:none;box-shadow:0 15px 40px #0009}.scanDrawer.open{display:flex;flex-direction:column}.scanHead{display:flex;gap:5px;align-items:center}.scanSearch{min-width:0;flex:1;background:#030806;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px}.scanSort{white-space:nowrap}.scanMeta{font-size:10px;color:var(--muted);padding:6px 2px}.scanList{overflow:auto}.scanRow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;width:100%;background:transparent;border:0;border-bottom:1px solid #143122;border-radius:0;padding:8px 4px;text-align:left}.scanSym{font-weight:850;font-size:11px}.scanPrice{font-size:10px;color:#a9c7b4}.scanPct{font-weight:900;font-size:11px;min-width:60px;text-align:right}.scanPct.up{color:var(--green)}.scanPct.down{color:var(--red)}.scanPct.flat{color:var(--muted)}.scanMode{white-space:nowrap;border-color:#24633f}.scanSig{font-weight:900;font-size:10px;min-width:72px;text-align:right}.scanSig.long{color:var(--green)}.scanSig.short{color:var(--red)}.scanSig.neutral{color:var(--muted)}.scanRow.signal{grid-template-columns:1fr auto auto}.scanScore{font-size:9px;color:#7f9b89}.scanDelta{font-size:9px;font-weight:850}.scanDelta.confirmLong{color:var(--green)}.scanDelta.confirmShort{color:var(--red)}.scanDelta.weaken{color:var(--yellow)}.scanDelta.flat{color:#7f9b89}.scanExplain{display:block;margin-top:2px;font-size:8px;color:#88a995;white-space:nowrap}.scanWhy{display:block;margin-top:3px;font-size:8px;line-height:1.25;color:#b8c9bd;white-space:normal;max-width:180px}.scanWhy.long{color:#9fffc2}.scanWhy.short{color:#ff9daf}.scanWhy.neutral{color:#a7b7ad}.scanHistory{white-space:nowrap;border-color:#24633f}.scanHistory.active{border-color:#39ff88;box-shadow:0 0 0 1px #39ff8840 inset}.histTime{font-size:8px;color:#7f9b89}.histMove{font-size:10px;font-weight:900}.histMove.long{color:#39ff88}.histMove.short{color:#ff5c78}.histMove.neutral{color:#a7b7ad}.histOutcome{display:block;margin-top:3px;font-size:8px;color:#88a995;line-height:1.35}.histOutcome b{color:#eef8f1}.histOutcome .good{color:#39ff88}.histOutcome .bad{color:#ff5c78}.histOutcome .pending{color:#eaff62}
+.histClass{display:inline-block;margin-top:3px;padding:2px 5px;border:1px solid #284536;border-radius:5px;font-size:8px;font-weight:950;letter-spacing:.15px;white-space:nowrap}
+.histClass.flip{color:#ffb347;border-color:#8a5a20;background:#1a1005}
+.histClass.impulse{color:#eaff62;border-color:#6d7428;background:#121505}
+.histClass.weaken{color:#ffd36a;border-color:#725f22;background:#151105}
+.histClass.normal{color:#88a995;border-color:#284536;background:#07100b}
+@media(min-width:901px){.card.scan-side-open .chartWrap,.card.scan-side-open .momPane,.card.scan-side-open .frankPane,.card.scan-side-open .zPane,.card.scan-side-open .hint{margin-right:370px;width:calc(100% - 370px)}.card.scan-side-open .scanDrawer{display:flex;flex-direction:column;right:7px;top:45px;bottom:7px;width:350px;max-width:none;max-height:none}.card.scan-side-open .scanList{flex:1;min-height:0}.card.scan-side-open .scanBtn{box-shadow:0 0 0 2px #39ff88 inset}.card.scan-side-open .scanBtn::after{content:' ON';font-size:9px;color:#39ff88}}
+@media(max-width:900px){.scanDrawer{position:fixed;left:7px;right:7px;top:96px;width:auto;max-width:none;max-height:72dvh}.scanBtn{padding:5px 7px}.scanBtn .scanLabel{display:none}}
+
+/* V1.18.6 — Neon Green visual reskin only */
+header{box-shadow:0 1px 0 #39ff8838}
+.brand span{color:var(--accent);text-shadow:0 0 10px #39ff8866}
+button:hover{border-color:#39ff88}
+button:active{box-shadow:0 0 12px #39ff8838 inset}
+.layout button.active{border-color:#39ff88;background:#0b2618;box-shadow:0 0 12px #39ff8830}
+.indBtn,.watchBtn,.scanBtn,.fs{border-color:#24633f}
+.countdown{border-color:#24633f;box-shadow:0 0 10px #39ff8818}
+.drawer,.watchDrawer,.scanDrawer{border-color:#214c35;box-shadow:0 15px 40px #000c,0 0 18px #39ff8810}
+.watchSearch:focus,.scanSearch:focus,select:focus{border-color:#39ff88;outline:none;box-shadow:0 0 0 1px #39ff8840}
+.ws.live{color:#39ff88;text-shadow:0 0 8px #39ff8840}
+
+
+/* V1.18.7 — Desktop scanner truly reserves chart width; favicon padded for tab readability */
+@media(min-width:901px){.card.scan-side-open .chartWrap,.card.scan-side-open .momPane,.card.scan-side-open .frankPane,.card.scan-side-open .zPane{max-width:calc(100% - 370px)}.card.scan-side-open .priceGesture,.card.scan-side-open .momPriceGesture,.card.scan-side-open .frankPriceGesture,.card.scan-side-open .zPriceGesture{right:0}}
+
+/* V1.18.8 — scanner-safe chart geometry + unified right axis */
+@media(min-width:901px){
+ .card.scan-side-open{padding-right:370px}
+ .card.scan-side-open .toolbar{margin-right:-370px}
+ .card.scan-side-open .chartWrap,.card.scan-side-open .momPane,.card.scan-side-open .frankPane,.card.scan-side-open .zPane,.card.scan-side-open .cipherPane,.card.scan-side-open .hint{margin-right:0!important;width:auto!important;max-width:none!important}
+ .card.scan-side-open .scanDrawer{right:7px}
+}
+
+/* V1.18.10 — Indicator menu always above scanner */
+.drawer.open{z-index:90}
+.card.scan-side-open .drawer{right:7px;z-index:90}
+@media(min-width:901px){
+ .card.scan-side-open .drawer{right:7px;top:45px;width:350px;max-height:calc(100% - 59px);overflow:auto;background:#050c09f7;box-shadow:0 18px 46px #000d,0 0 20px #39ff8818}
+}
+@media(max-width:900px){
+ .drawer{position:fixed;left:7px;right:7px;top:96px;width:auto;max-width:none;max-height:72dvh;overflow:auto;z-index:90}
+}
+/* V1.18.11 — persistent indicator selections per chart + unified version labels + smaller favicon */
+/* V1.18.12 — Integrated guide + contextual indicator help */
+/* V1.19.0 — P0 source provenance + same-exchange historical/live lock */
+/* V1.19.1 — Bitunix REST retries + per-route diagnostics before fallback */
+/* V1.19.2 — TF race lock + Bitunix-only persistent session cache */
+/* V1.19.4 — Bitunix REST routed through CORS.SH; chart/indicator/scanner logic unchanged */
+/* V1.19.5 — Bitunix-only repair: if native 12H/1D fails, rebuild from Bitunix 6H before any exchange fallback */
+/* V1.20.0 — Stream Health: stale-feed watchdog + automatic Bitunix WS reconnect; data/source selection unchanged */
+/* V1.20.1 — Proxy Resilience: Bitunix REST keeps absolute priority across multiple CORS routes before exchange fallback. */
+.helpBtn{width:34px;height:34px;padding:0;border-radius:50%;border:1px solid #ff5c78;background:#351018;color:#ff5c78;font-size:19px;font-weight:950;line-height:1;box-shadow:0 0 12px #ff5c7838;flex-shrink:0}.helpBtn:hover{border-color:#ff5c78;box-shadow:0 0 16px #ff5c7860}.infoBtn{margin-left:auto;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid #2f7550;background:#07140d;color:#39ff88;font-size:12px;font-weight:900;line-height:20px;flex:0 0 22px}.guideOverlay{position:fixed;inset:0;z-index:300;background:#000b;display:none;align-items:center;justify-content:center;padding:18px}.guideOverlay.open{display:flex}.guideModal{width:min(900px,96vw);max-height:92dvh;background:#050c09;border:1px solid #214c35;border-radius:14px;box-shadow:0 22px 70px #000,0 0 28px #39ff8818;display:flex;flex-direction:column;overflow:hidden}.guideTop{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #173326;background:#07110c}.guideTop h2{font-size:17px;margin:0;color:#eef8f1}.guideTop h2 span{color:#39ff88}.guideClose{margin-left:auto;font-size:18px;min-width:34px}.guideBody{overflow:auto;padding:14px}.guideIntro{padding:12px;border:1px solid #214c35;border-radius:10px;background:#07140d;margin-bottom:12px}.guideIntro b{color:#39ff88}.guideSection{border:1px solid #173326;border-radius:10px;background:#050a08;margin:9px 0;overflow:hidden}.guideSection summary{cursor:pointer;padding:11px 12px;font-weight:850;color:#eef8f1;list-style:none}.guideSection summary::-webkit-details-marker{display:none}.guideSection summary:after{content:'＋';float:right;color:#39ff88}.guideSection[open] summary:after{content:'−'}.guideText{padding:0 12px 12px;color:#b8c9bd;font-size:12px;line-height:1.55}.guideText b{color:#eef8f1}.guideText .g{color:#39ff88;font-weight:850}.guideText .r{color:#ff5c78;font-weight:850}.guideText .y{color:#eaff62;font-weight:850}.quickHelp{position:fixed;z-index:340;display:none;width:min(390px,calc(100vw - 20px));background:#07110c;border:1px solid #2f7550;border-radius:11px;padding:12px;box-shadow:0 16px 45px #000d}.quickHelp.open{display:block}.quickHelp h4{margin:0 25px 6px 0;color:#39ff88;font-size:14px}.quickHelp p{margin:0;color:#c7d6cc;font-size:11px;line-height:1.5}.quickHelpClose{position:absolute;right:7px;top:6px;padding:2px 7px}.drawer .row{width:100%}@media(max-width:760px){.helpBtn{width:30px;height:30px;font-size:17px}.guideOverlay{padding:7px}.guideModal{width:100%;max-height:95dvh}.guideBody{padding:9px}.guideText{font-size:11px}.guideTop{padding:9px 10px}.guideTop h2{font-size:14px}}
+
+
+/* V1.20.2 — CryptoJuju API connectivity test. No chart/data logic changed. */
+.apiHealth{font-size:9px;font-weight:850;white-space:nowrap;padding:5px 7px;border:1px solid #725f22;border-radius:7px;color:var(--yellow);background:#0b1009;flex-shrink:0}
+.apiHealth.ok{border-color:#24633f;color:var(--green);box-shadow:0 0 10px #39ff8820}
+.apiHealth.bad{border-color:#6d2635;color:var(--red)}
+@media(max-width:760px){.apiHealth{font-size:0;padding:5px 6px}.apiHealth::after{content:'API';font-size:9px}.apiHealth.ok::after{content:'API ✓'}.apiHealth.bad::after{content:'API ✕'}}
+
+
+/* V1.20.4 — Stream Health Diagnostics: API age/status + periodic health refresh.
+   Chart/data/source selection logic is intentionally unchanged. */
+/* V1.21.1 — Deterministic Regression diagnostics: clickable TEST panel. Data/source/chart logic unchanged. */
+.regHealth{font-size:9px;font-weight:850;white-space:nowrap;padding:5px 7px;border:1px solid #725f22;border-radius:7px;color:var(--yellow);background:#0b1009;flex-shrink:0}.regHealth.ok{border-color:#24633f;color:var(--green)}.regHealth.bad{border-color:#6d2635;color:var(--red)}@media(max-width:760px){.regHealth{font-size:0;padding:5px 6px}.regHealth::after{content:'TEST';font-size:9px}.regHealth.ok::after{content:'TEST ✓'}.regHealth.bad::after{content:'TEST ✕'}}
+.apiHealth.stale{border-color:#725f22;color:var(--yellow);box-shadow:0 0 10px #eaff6220}
+.regHealth{cursor:pointer}.regDiag{position:fixed;z-index:360;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 20px));max-height:80dvh;overflow:auto;background:#050c09;border:1px solid #214c35;border-radius:12px;padding:12px;box-shadow:0 20px 60px #000d;display:none}.regDiag.open{display:block}.regDiagTop{display:flex;align-items:center;gap:8px;margin-bottom:8px}.regDiagTop b{color:#39ff88}.regDiagClose{margin-left:auto}.regDiagRow{display:grid;grid-template-columns:auto 1fr;gap:8px;padding:8px 4px;border-top:1px solid #173326;font-size:11px}.regDiagRow .pass{color:#39ff88;font-weight:900}.regDiagRow .fail{color:#ff5c78;font-weight:900}.regDiagDetail{grid-column:2;color:#7f9b89;font-size:9px;word-break:break-word}
+
+
+/* Experimental Vector WATCH: quiet neutral badge, no overlay on candles */
+.cjWatchBadge{display:inline-flex;align-items:center;max-width:100%;border:1px solid #7e7028;border-radius:6px;padding:2px 6px;color:#e5d991;background:#17190d;font-weight:650;font-size:10px}
+.cjWatchBadge[hidden]{display:none!important}
+.cjWatchBadge[data-status="possible"]{color:#fff09c;border-color:#b79a30;background:#2a260e}
+.cjWatchBadge[data-status="insufficient"],.cjWatchBadge[data-status="stale"]{color:#8aa195;border-color:#315344;background:#09160f}
+.cjWatchRow{border-top:1px solid #23452d;margin-top:5px;flex-wrap:wrap}
+.cjWatchHelp{font-size:10px;color:#9bb1a3;line-height:1.35;padding:0 2px 5px}
+@media(max-width:760px){.cjWatchBadge{font-size:9px;padding:2px 4px}}
+/* Cipher uses the same chart/panel geometry without changing other indicators. */
+.cipherPane{display:none;position:relative;border-top:1px solid var(--line);background:#050a08}
+.card.cipher-on .cipherPane{display:block;flex:1 1 28%;min-height:62px}
+.card.cipher-on .chartWrap{flex:2 1 50%;min-height:60px}
+.card.cipher-on .momPane,.card.cipher-on .frankPane,.card.cipher-on .zPane{flex-shrink:1;min-height:62px}
+.cipherChart{position:absolute;inset:0;touch-action:none}
+.cipherBadge{position:absolute;left:7px;top:5px;z-index:5;font-size:9px;font-weight:800;color:#a9c7b4;pointer-events:none}
+.cjLinkedCrosshair{position:absolute;top:0;width:0;border-left:1px dashed rgba(180,187,184,.78);z-index:7;pointer-events:none}.cjLinkedCrosshair[hidden]{display:none!important}
+.drawer{max-height:calc(100% - 50px);overflow-y:auto}
+/* Account portal navigation: no credentials or entitlement state on the public charts origin. */
+.accountLink{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-height:34px;padding:6px 11px;border:1px solid #2f7550;border-radius:7px;background:#0b2618;color:#39ff88;font-size:12px;font-weight:750;white-space:nowrap;text-decoration:none}
+.accountLink:hover{background:#123a25}.accountLink:focus-visible{outline:2px solid #39ff88;outline-offset:2px}
+header .brand{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.headerTools{display:flex;align-items:center;gap:7px;flex-shrink:0}
+@media(max-width:760px){
+ header{height:84px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:34px 36px;gap:4px;padding:4px 5px}
+ header .brand{margin-right:0;font-size:13px}
+ .accountLink{font-size:11px;min-height:30px;padding:6px 9px;justify-self:end}
+ .headerTools{grid-column:1/-1;justify-content:space-between;gap:3px;min-width:0}
+ .headerTools .layout{gap:2px}
+ #grid{height:calc(100vh - 84px);height:calc(100dvh - 84px)}
+ .card:not(.fullscreen) .drawer,.card:not(.fullscreen) .scanDrawer{top:132px;max-height:min(72dvh,calc(100dvh - 140px))}
+}
+@media(max-width:350px){header .brand .ver{display:none}.headerTools .layout button{min-width:29px;padding:5px 6px}.headerTools #reset{padding:6px 6px}}
+.cjAccessInfo{font-size:12px;line-height:1.4;color:#9bafaa}.cjAccessTag{font-size:10px;color:#c1ac80;margin-left:auto}.drawer label[hidden]{display:none!important}#regHealth{display:none!important}
+
+/* Audit SEO / a11y / contenu — première vue graphique conservée, page défilable ensuite */
+html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+body{position:static;inset:auto;overflow-x:hidden;overflow-y:auto}
+.skipLink{position:absolute;left:10px;top:-48px;z-index:500;background:#0b2618;color:#39ff88;padding:8px 12px;border-radius:7px;text-decoration:none;font-weight:750}
+.skipLink:focus{top:8px}
+.accountWrap{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex-shrink:0;min-width:0}
+.inviteNote,.tierHint{font-size:9px;color:#c1ac80;white-space:nowrap;line-height:1.2}
+.tierHintShort{display:none}
+.tierHint{color:#cfe8d6;text-decoration:underline;text-underline-offset:2px;max-width:100%}
+.tierHint:hover,.tierHint:focus-visible{color:#39ff88}
+.tierHint:focus-visible{outline:2px solid #39ff88;outline-offset:2px}
+@media(max-width:760px){
+ header{height:108px;grid-template-rows:58px 36px}
+ .tierHint{display:inline-block;font-size:11px;line-height:1.25;padding:6px 0;min-height:26px;white-space:normal;text-align:right;max-width:46vw}
+ .tierHintFull{display:none}
+ .tierHintShort{display:inline}
+ #grid{height:calc(100vh - 108px);height:calc(100dvh - 108px)}
+ .card:not(.fullscreen) .drawer,.card:not(.fullscreen) .scanDrawer{top:156px;max-height:min(72dvh,calc(100dvh - 164px))}
+}
+.chartStage{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.pageLead{padding:7px 10px 8px;border-bottom:1px solid var(--line);background:#030806}
+.pageLead h1{margin:0;font-size:15px;line-height:1.25;font-weight:850}
+.pageLead p{margin:3px 0 0;font-size:12px;color:#9bb1a3;line-height:1.35}
+#grid{flex:1 1 auto;height:auto!important;min-height:360px}
+.siteContent{max-width:920px;margin:0 auto;padding:22px 16px 8px;color:#c7d6cc;line-height:1.55}
+.siteContent h2{color:#eef8f1;font-size:20px;margin:22px 0 8px}
+.siteContent h3{color:#39ff88;font-size:15px;margin:16px 0 6px}
+.siteContent p,.siteContent li{font-size:14px}
+.siteContent a{color:#39ff88}
+.faqItem{border:1px solid #173326;border-radius:10px;background:#050a08;margin:8px 0;padding:0 12px}
+.faqItem summary{cursor:pointer;padding:11px 0;font-weight:750;color:#eef8f1}
+.siteFooter{border-top:1px solid var(--line);background:#030806;padding:16px;color:#9bb1a3;font-size:13px}
+.siteFooter nav{display:flex;flex-wrap:wrap;gap:10px 16px;margin:8px 0}
+.siteFooter a{color:#39ff88;text-decoration:none}
+.siteFooter .disclaimer{color:#eef8f1;font-weight:700;margin:0 0 8px}
+.siteFooter .contactLine{margin:8px 0 0}
+.tierSection{margin:8px 0 4px}
+.tierGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.tierCard{border:1px solid #173326;border-radius:10px;background:#050a08;padding:12px 14px;min-width:0}
+.tierCard h3{margin:0 0 6px}
+.tierCard p{margin:0;overflow-wrap:anywhere}
+.tierNote{margin:10px 0 0;color:#c1ac80;font-size:13px;overflow-wrap:anywhere}
+.tierNote + .tierNote{margin-top:6px}
+@media(max-width:760px){.tierGrid{grid-template-columns:1fr}}
+a.tv-attr-logo,a[id^="tv-attr-logo"]{--fill:#131722;--stroke:#fff;position:absolute;left:10px;bottom:10px;height:19px;width:35px;margin:0;padding:0;border:0;z-index:3}
+a.tv-attr-logo[data-dark],a[id^="tv-attr-logo"][data-dark]{--fill:#D1D4DC;--stroke:#131722}
+.card,.chartWrap,.chart,.momChart,.frankChart,.zChart,.cipherChart{max-width:100%}
+.countdown{right:78px}
+@media(max-width:760px){
+ html,body{width:100%;height:auto;min-height:100%;position:static;inset:auto;overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto}
+ body{position:static;inset:auto}
+ .pageLead{padding:6px 8px}
+ .pageLead h1{font-size:13px}
+ .pageLead p{font-size:11px}
+ #grid{flex:1 1 auto;height:auto!important;min-height:320px}
+ .countdown{right:70px;top:6px;padding:4px 6px;font-size:10px}
+ .hint{padding-right:8px}
+}
+@media(max-width:390px){
+ .countdown{right:66px}
+}
+</style></head>
+<body>
+<a class="skipLink" href="#grid">Aller au graphique</a>
+<div class="chartStage">
+<header><div class="brand">Crypto<span>Juju</span> Charts <span class="ver">V1.26.0 · Visiteur</span></div><div class="accountWrap"><a class="accountLink" href="https://cryptojuju-accounts-pilot.onrender.com/account/" referrerpolicy="no-referrer" title="Connexion / Mon compte — accès sur invitation">Connexion / Mon compte</a><span class="inviteNote">Accès sur invitation</span><a class="tierHint" href="#acces"><span class="tierHintFull">Gratuit : 3 indicateurs · Premium : 7 + scanner · Voir les niveaux</span><span class="tierHintShort">3 · 7 + scanner · Niveaux</span></a></div><div class="headerTools"><nav class="layout" aria-label="Disposition des graphiques"><button data-l="one" aria-label="Affichage 1 graphique">▣</button><button data-l="two" aria-label="Affichage 2 graphiques">▥</button><button data-l="four" aria-label="Affichage 4 graphiques">▦</button></nav><span id="apiHealth" class="apiHealth" title="État du backend CryptoJuju">API…</span><span hidden id="regHealth" class="regHealth" title="Tests déterministes CryptoJuju" role="button" tabindex="0" aria-label="Ouvrir les tests déterministes">TEST…</span><button id="helpBtn" class="helpBtn" title="Guide CryptoJuju" aria-label="Ouvrir le guide">?</button><button id="reset" aria-label="Reset — réinitialiser les graphiques">↻ Reset</button></div></header>
+<div class="pageLead"><h1>CryptoJuju Charts — graphiques et scanner crypto</h1><p>Graphiques en direct, scanner 24 h et indicateurs CryptoJuju pour explorer le marché. Mode visiteur ouvert; les indicateurs avancés sont réservés aux membres invités.</p></div>
+
+<div id="guideOverlay" class="guideOverlay"><div class="guideModal" role="dialog" aria-modal="true" aria-label="Guide CryptoJuju"><div class="guideTop"><h2>📘 Guide <span>CryptoJuju Charts</span></h2><button id="guideClose" class="guideClose" aria-label="Fermer le guide">✕</button></div><div class="guideBody">
+<div class="guideIntro"><b>Mode visiteur :</b> graphiques et marché 24 h. Connectez-vous pour les indicateurs autorisés.<br>À des fins de divertissement et d’apprentissage uniquement. Aucun gain n’est garanti.<br><b>Principe :</b> le scanner sert à <b>trouver</b>, le graphique à <b>comprendre</b>, les indicateurs à <b>confirmer</b> et la confluence à <b>décider</b>. Une couleur ou un score n'est jamais une entrée automatique.</div>
+<details class="guideSection" open><summary>🔎 Scanner 24H</summary><div class="guideText">Le % 24H montre la variation du token sur les dernières 24 heures. <span class="g">Vert</span> = positif, <span class="r">rouge</span> = négatif. Il sert à repérer rapidement où se trouve l'activité. <b>+15 % ne veut pas automatiquement dire LONG</b> et -15 % ne veut pas automatiquement dire SHORT.</div></details>
+<details class="guideSection"><summary>🎯 Scanner Signal — score +3 à -3</summary><div class="guideText"><span class="g">+1 à +3</span> = confluence bullish croissante. <b>0</b> = neutre. <span class="r">-1 à -3</span> = confluence bearish croissante. Le signal principal coloré est l'état confirmé; le petit état gris indique vers quoi le calcul évolue. Le scanner sélectionne les graphiques à regarder : il ne donne pas une entrée automatique.</div></details>
+<details class="guideSection"><summary>🧠 Explication détaillée du score</summary><div class="guideText">Sous chaque signal, <b>V / M / Z / E</b> montre la contribution exacte de Vector, Momentum, Z-Score et EMA21. La ligne suivante traduit ces valeurs en langage clair : par exemple <span class="g">Vector LONG</span>, Momentum haussier, Z-Score neutre ou Prix au-dessus EMA21. Cette explication est <b>strictement descriptive</b> : elle ne change ni le score ni le signal.</div></details>
+<details class="guideSection"><summary>⚡ CJ Vector Candle</summary><div class="guideText">Détecte une activité inhabituelle en combinant notamment volume, range/vitesse, structure et tendance. Une CJ Vector Candle bullish ou bearish attire l'attention sur une accélération; il faut toujours regarder <b>où elle apparaît dans la structure</b>.</div></details>
+<details class="guideSection"><summary>🧭 CJ Vector Long/Short</summary><div class="guideText">Cherche le côté dominant du marché en utilisant notamment volume, spread/range, volatilité et tendance. <span class="g">LONG</span> = avantage acheteurs; <span class="r">SHORT</span> = avantage vendeurs. Sa valeur augmente lorsqu'il confirme les autres outils.</div></details>
+<details class="guideSection"><summary>🚀 CJ Momentum</summary><div class="guideText">Combine RSI, Stochastic RSI, Momentum, tendance et divergences pour mesurer la force interne du mouvement. Prix et Momentum qui accélèrent ensemble = meilleure confirmation. Prix qui continue mais Momentum qui faiblit = mouvement potentiellement plus fragile.</div></details>
+<details class="guideSection"><summary>🤖 CJ Support/Resistance</summary><div class="guideText">Repère automatiquement les zones où le prix pourrait réagir. Un support peut attirer les acheteurs et une résistance les vendeurs, mais <b>support ≠ LONG automatique</b> et <b>résistance ≠ SHORT automatique</b>. Une cassure forte peut complètement changer la lecture.</div></details>
+<details class="guideSection"><summary>🧪 CJ Divergence</summary><div class="guideText">Oscillateur de tendance avec zones de lecture et divergences. Dans cette version, la ligne utilise notamment les niveaux <b>85 / 75 / 50 / 25 / 15</b> : les zones hautes signalent une condition forte/étendue et les zones basses une condition faible/étendue. Les divergences haussières et baissières ajoutent du contexte. Ce n'est pas un BUY/SELL automatique.</div></details>
+<details class="guideSection"><summary>📐 CJ Z-Score Trend</summary><div class="guideText">Mesure à quel point le mouvement est éloigné de son comportement moyen récent. Près de <b>0</b> = comportement plus normal; valeurs positives élevées = extension vers le haut; valeurs négatives importantes = extension vers le bas. Un extrême <b>ne garantit pas un retournement</b> : un marché puissant peut rester étendu.</div></details>
+<details class="guideSection"><summary>📉 EMA 21 / EMA 50 / SMA 200</summary><div class="guideText">Servent de repères de tendance. Les moyennes courtes réagissent plus rapidement; la SMA 200 donne un contexte plus long. Prix et moyennes alignés dans la même direction renforcent la lecture de tendance.</div></details>
+<details class="guideSection"><summary>🧩 Confluence CryptoJuju</summary><div class="guideText">Exemple bullish : Scanner positif + Vector LONG + Momentum fort + CJ Vector Candle bullish + structure favorable + support/résistance cohérent + Z-Score interprété dans son contexte. <b>Plusieurs outils indépendants qui racontent la même histoire valent davantage qu'un seul indicateur isolé.</b></div></details>
+<details class="guideSection"><summary>🗺 Méthode rapide</summary><div class="guideText"><b>1.</b> Scanner le 24H. <b>2.</b> Regarder le Scanner Signal. <b>3.</b> Ouvrir le graphique. <b>4.</b> Vérifier structure et moyennes. <b>5.</b> Lire CJ Momentum et CJ Vector Long/Short. <b>6.</b> Vérifier CJ Vector Candle, CJ Support/Resistance, CJ Divergence et CJ Z-Score Trend. <b>7.</b> Chercher la confluence avant toute décision.</div></details>
+<details class="guideSection"><summary>⚠️ Phase de backtest</summary><div class="guideText">CryptoJuju Charts est en développement. Pour les bons comme les mauvais signaux, noter idéalement <b>token + timeframe + date/heure + score scanner + indicateurs présents</b>. Le but est d'identifier les conditions qui fonctionnent le mieux et les faux signaux.</div></details>
+</div></div></div><div id="quickHelp" class="quickHelp"><button class="quickHelpClose" aria-label="Fermer l'aide">✕</button><h4>Aide rapide</h4><p></p></div>
+<div id="regDiag" class="regDiag"><div class="regDiagTop"><b>🧪 Tests déterministes</b><button id="regDiagClose" class="regDiagClose" aria-label="Fermer les tests">✕</button></div><div id="regDiagSummary" class="guideText"></div><div id="regDiagList"></div></div>
+<main id="grid" tabindex="-1"></main>
+</div>
+<section class="siteContent tierSection" id="acces" aria-labelledby="acces-titre">
+<h2 id="acces-titre">Trois niveaux d’accès</h2>
+<p>Le graphique reste au centre. Voici ce que chaque mode permet.</p>
+<div class="tierGrid">
+<article class="tierCard">
+<h3>Visiteur</h3>
+<p>Accès public immédiat, sans compte, aux graphiques multi-paires et à l’interface de base.</p>
+</article>
+<article class="tierCard">
+<h3>Gratuit</h3>
+<p>Accès avec compte : 3 indicateurs sur vos graphiques.</p>
+</article>
+<article class="tierCard">
+<h3>Premium</h3>
+<p>Accès avec compte : 7 indicateurs, ainsi que le scanner de tokens.</p>
+</article>
+</div>
+<p class="tierNote">Pendant la phase pilote, l’accès au compte se fait sur invitation. Pour demander une invitation, écrivez à <a href="mailto:cryptojujucharts@gmail.com">cryptojujucharts@gmail.com</a>. L’inscription libre-service est prévue pour le lancement public.</p>
+<p class="tierNote">La version Beta permettant d’annoter les calls est un accès distinct, débloqué manuellement pour les testeurs. Ce n’est pas un niveau de compte.</p>
+</section>
+<section class="siteContent" id="presentation">
+<h2>Présentation de CryptoJuju Charts</h2>
+<p>CryptoJuju Charts est une application web de graphiques crypto destinée au public francophone, notamment au Canada. Le mode visiteur donne accès aux graphiques de marché et au scanner 24 h. Les indicateurs CryptoJuju et le scanner de signaux font partie d’un pilote sur invitation.</p>
+<p>Le principe du guide reste le même : le scanner sert à <b>trouver</b>, le graphique à <b>comprendre</b>, les indicateurs à <b>confirmer</b> et la confluence à <b>décider</b>. Une couleur ou un score n’est jamais une entrée automatique.</p>
+<h3>Scanner 24 h</h3>
+<p>Le pourcentage 24 h montre la variation du jeton sur les dernières 24 heures. Le vert indique une variation positive, le rouge une variation négative. Un mouvement de +15 % ne veut pas automatiquement dire LONG, et −15 % ne veut pas automatiquement dire SHORT. Le scanner aide à repérer où se trouve l’activité.</p>
+<h3>Indicateurs CryptoJuju</h3>
+<p>Les outils présentés dans le guide comprennent notamment CJ Vector Candle, CJ Vector Long/Short, CJ Momentum, CJ Support/Resistance, CJ Divergence, CJ Z-Score Trend, ainsi que les moyennes EMA 21, EMA 50 et SMA 200. Ils décrivent le contexte du marché. Ils ne garantissent aucun résultat.</p>
+<h2 id="faq">FAQ</h2>
+<details class="faqItem"><summary>CryptoJuju Charts est-il un conseil financier?</summary><p>Non. L’outil est fourni à des fins de divertissement et d’apprentissage uniquement. Aucun gain n’est garanti. Une couleur, un score ou un indicateur n’est jamais une entrée automatique.</p></details>
+<details class="faqItem"><summary>Que puis-je utiliser sans compte?</summary><p>En mode visiteur, vous pouvez consulter les graphiques et le marché 24 h. La connexion mène à un pilote privé : l’accès au compte est sur invitation.</p></details>
+<details class="faqItem"><summary>Comment lire le scanner 24 h?</summary><p>Le scanner classe les jetons selon leur variation récente pour aider à trouver les graphiques à ouvrir. Il ne donne pas d’ordre d’achat ou de vente.</p></details>
+<details class="faqItem"><summary>À quoi servent les indicateurs?</summary><p>Ils ajoutent du contexte : tendance, momentum, zones de réaction possibles, extension du mouvement. Plusieurs outils indépendants qui racontent la même histoire valent davantage qu’un seul indicateur isolé.</p></details>
+<details class="faqItem"><summary>D’où viennent les données?</summary><p>Les graphiques s’appuient sur des données de marché, avec une priorité Bitunix lorsque cette source est disponible. L’état de l’API CryptoJuju est indiqué dans l’en-tête.</p></details>
+<details class="faqItem"><summary>Où lire le guide complet?</summary><p>Le bouton « ? » ouvre le guide intégré, avec la méthode rapide et l’explication de chaque indicateur. Les pages <a href="/a-propos/">À propos</a>, <a href="/confidentialite/">Confidentialité</a> et <a href="/conditions/">Conditions d’utilisation</a> complètent ces informations.</p></details>
+</section>
+<footer class="siteFooter">
+<p class="disclaimer">À des fins de divertissement et d’apprentissage uniquement. Aucun gain n’est garanti.</p>
+<nav aria-label="Pages du site">
+<a href="/">Graphiques</a>
+<a href="/#acces">Accès</a>
+<a href="/#presentation">Présentation</a>
+<a href="/#faq">FAQ</a>
+<a href="/a-propos/">À propos</a>
+<a href="/confidentialite/">Confidentialité</a>
+<a href="/conditions/">Conditions d’utilisation</a>
+</nav>
+<p>CryptoJuju Charts — outil en développement, phase de backtest. Éditeur : CryptoJuju.</p>
+<p class="contactLine">Contact : <a href="mailto:cryptojujucharts@gmail.com">cryptojujucharts@gmail.com</a></p>
+</footer>
+<script defer src="./vendor/lightweight-charts.standalone.production.js"></script>
+<script defer src="./access-pilot/scan-scheduler.js?v=043"></script>
+<script defer src="./access-pilot/bridge.js?v=047"></script>
+<script defer src="./access-pilot/call-review.js?v=001"></script>
+<script defer src="./access-pilot/crosshair-sync.js?v=001"></script>
+<script defer src="./js/charts-app.min.js?v=050"></script>
+</body></html>
