@@ -114,17 +114,41 @@ function cjMaybeCalculate(o){
  const ids=CJ_ENGINE_IDS.filter(id=>cjPermitted(id)&&o.el.querySelector('[data-x="'+id+'"]')?.checked);
  if(!ids.length)return;
  const key=cjSnapshot(o), now=Date.now();
- if(o.cjCalcInFlight||now-(o.cjCalcAt||0)<12000)return;
+ if(o.cjCalcInFlight||now<(o.cjCalcRetryAt||0)||now-(o.cjCalcAt||0)<12000)return;
  const generation=o.cjCalcGeneration||0,closedFingerprint=cjClosedFingerprint(o.data,o.interval); o.cjCalcAt=now;o.cjCalcInFlight=true;
  const candles=o.data.slice(-600).map(({time,open,high,low,close,volume})=>({time,open,high,low,close,volume:Number(volume)||0}));
  // Never apply truncated output to different candle indices.
  if(candles.length!==o.data.length){o.cjCalcInFlight=false;return;}
  cjRpc('calculate',{ids,interval:o.interval,candles,symbol:o.el.querySelector('.sym').value}).then(m=>{
-  if(generation!==(o.cjCalcGeneration||0)||key!==cjSnapshot(o)||m?.version!=='1'||m.interval!==o.interval||m.candleCount!==candles.length||m.lastTime!==candles.at(-1).time||
+  if(generation!==(o.cjCalcGeneration||0))return;
+  if(key!==cjSnapshot(o)){
+   // A live candle can advance the first snapshot after switching charts. Retry
+   // once promptly; never apply the stale result or accelerate normal live polling.
+   if(!o.cjServerSnapshot&&o.cjCalcInitialRetryGeneration!==generation){
+    o.cjCalcInitialRetryGeneration=generation;o.cjCalcAt=0;
+    o.cjCalcRetryAt=Math.max(o.cjCalcRetryAt||0,Date.now()+2000);
+   }
+   return;
+  }
+  if(m?.version!=='1'||m.interval!==o.interval||m.candleCount!==candles.length||m.lastTime!==candles.at(-1).time||
        !m.results||Object.keys(m.results).length!==ids.length||ids.some(id=>!Object.hasOwn(m.results,id)||!cjPermitted(id)))return;
   if(ids.includes('cipher')&&o.el.querySelector('[data-x="cipher"]')?.checked&&cjReconcileCipher(o,m.results.cipher,closedFingerprint))return;
   o.cjServerSnapshot=key;o.cjServerResults=m.results;o.cjClosedFingerprint=closedFingerprint;cjRenderLayers(o);
- }).catch(err=>{if(generation!==(o.cjCalcGeneration||0))return;if(/ACCESS_40[13]/.test(err.message)){cjClearAccess();void cjRefreshAccess();return;}o.cjServerResults=null;o.cjServerSnapshot=null;cjRenderLayers(o)}).finally(()=>{o.cjCalcInFlight=false});
+ }).catch(err=>{
+  // Respect the server's Retry-After, including when the user changes charts.
+  // A transient two-second concurrency rejection need not wait a full cadence.
+  if(err.message==='ACCESS_429'){
+   o.cjCalcRetryAt=Math.max(o.cjCalcRetryAt||0,Date.now()+1000*Math.max(1,Math.min(65,Math.ceil(Number(err.retryAfter)||60))));
+   o.cjCalcAt=0;
+  }
+  if(generation!==(o.cjCalcGeneration||0))return;
+  if(/ACCESS_40[13]/.test(err.message)){cjClearAccess();void cjRefreshAccess();return;}
+  o.cjServerResults=null;o.cjServerSnapshot=null;cjRenderLayers(o);
+ }).finally(()=>{
+  o.cjCalcInFlight=false;
+  // A new chart may already be ready while the previous request was in flight.
+  if(generation!==(o.cjCalcGeneration||0))cjMaybeCalculate(o);
+ });
 }
 // Separate pilot storage: no production watchlist, indicator or layout changes.
 const cjPilotStorage=Object.create(null);
