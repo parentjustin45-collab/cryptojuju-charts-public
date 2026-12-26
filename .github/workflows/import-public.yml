@@ -1,0 +1,70 @@
+name: Import frontend public vérifié
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy only the approved public assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_sha=88e902d3a3ab61ae83d2953e9287d2f9a94796e7
+          scratch=$(mktemp -d)
+          trap 'rm -rf "$scratch"' EXIT
+          git -C "$scratch" init -q
+          git -C "$scratch" fetch --quiet --depth=1 https://github.com/parentjustin45-collab/Cryptojuju-charts.git "$source_sha"
+          while read -r expected path; do
+            mkdir -p "$(dirname "$path")"
+            git -C "$scratch" show "$source_sha:$path" > "$path"
+            actual=$(git hash-object "$path")
+            if [ "$actual" != "$expected" ]; then echo "Blob mismatch: $path"; exit 1; fi
+            git add -- "$path"
+            echo "Verified: $path"
+          done <<'MANIFEST'
+          ae0718787e2a0ca294b64a6d5c37e302da827ce3 index.html
+          fdccb7a7874fd76882ac94213a28b58b4278df4b js/charts-app.min.js
+          6aa01e53bfd6d081c6a899bbdbeadc009d483696 access-pilot/bridge.js
+          27c6169263c75173103c2cbc44f4c9c732ade4ac access-pilot/scan-scheduler.js
+          9f493c8f862330e9147380251c40c4cfbf61d927 access-pilot/call-review.js
+          1cc8665a0043726fa30e72522431f87f52e92078 access-pilot/crosshair-sync.js
+          685c7816f897cf4835178dc61f62c1c62122957e access-pilot/index.html
+          5ef664b00111d44bb5cc24fb23d36a92e4f7fb90 a-propos/index.html
+          eb086a1043a8daf7f5f7f16bc9a237a63ce76a0f conditions/index.html
+          091505b7a44d7e52fe7f3ccfaffe8d47d0fa422c confidentialite/index.html
+          0779c385e08f8b95ff0386964fff3a88bfa8b7d8 css/pages.css
+          de6c5e01751d1fc13ef74d2572f2068edbc52af0 index_v1_19_0_source_integrity.html
+          de6c5e01751d1fc13ef74d2572f2068edbc52af0 index_v1_19_1_bitunix_retry_diagnostics.html
+          2e9b0ee8d6acb1c29af2e825c24f697873969bb9 robots.txt
+          6849e704641e70fc7d890051c498bf0d779dbc83 sitemap.xml
+          b3c51186501778d4220a67c653a2322e78a8fb5b vendor/lightweight-charts.standalone.production.js
+          4486318ac1c25a3b1538d8e1c55ba2aac4973f58 apple-touch-icon.png
+          570ee1d035726e4c9ad1e0f2aad0508c6cd90d53 favicon.ico
+          abfbf28b0196b57674a890e4ea9463cf076c88fc img/icon-192.png
+          764036b78cf094ac21269459048e2bda60c12626 img/icon-48.png
+          352c8eb264545dae9216e1581ccfb35d9710d088 img/icon-64.png
+          3805c94cee67b05a849323f4aed22f1bea185fe2 img/og-preview.png
+          MANIFEST
+          touch .nojekyll
+          git add -- .nojekyll
+          for path in js/*.js access-pilot/*.js vendor/*.js; do node --check "$path"; done
+          python - <<'PY'
+          from pathlib import Path
+          for path in ['js/charts-app.min.js','access-pilot/index.html']:
+              source=Path(path).read_text()
+              assert source.count('CALCULATION_SERVER_ONLY')==15, path
+              assert 'sourceMappingURL=' not in source, path
+          assert not Path('backtest').exists()
+          assert not Path('CNAME').exists()
+          assert not Path('js/charts-app.js').exists()
+          print('Client-only gate verified; original domain untouched.')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --cached --quiet; then echo 'Frontend unchanged'; exit 0; fi
+          git commit -m "Import verified public frontend assets from 88e902d"
+          git push origin HEAD:main
