@@ -109,19 +109,51 @@ function cjReconcileCipher(o,output,fingerprint){
  cjRenderLayers(o);
  return true;
 }
+// Temporary, local-only pilot timing display. No payloads, tokens, identities or network logs.
+function cjCalcDiag(o,stage,detail=''){
+ try{
+  const generation=o.cjCalcGeneration||0;
+  let d=o.cjCalcDiag;
+  if(!d||d.generation!==generation||stage==='Changement'){
+   d={generation,start:performance.now(),events:[],last:'',ready:false,done:false};
+   o.cjCalcDiag=d;
+  }
+  if(d.done||(stage==='Chandelles prêtes'&&d.ready)||d.last===stage)return;
+  if(stage==='Chandelles prêtes')d.ready=true;
+  d.last=stage;
+  d.events.push('+'+((performance.now()-d.start)/1000).toFixed(2)+' s · '+stage+(detail?' · '+detail:''));
+  if(d.events.length>12)d.events.splice(1,1);
+  if(stage==='Rendu terminé')d.done=true;
+  const drawer=o.el.querySelector('.drawer'),anchor=drawer?.querySelector('.cjAccessInfo');
+  if(!anchor)return;
+  let box=drawer.querySelector('.cjCalcDiag');
+  if(!box){
+   box=document.createElement('div');box.className='cjCalcDiag';
+   Object.assign(box.style,{whiteSpace:'pre-line',fontSize:'11px',lineHeight:'1.4',color:'#9bafaa',border:'1px solid #23452d',borderRadius:'7px',padding:'7px',margin:'6px 0'});
+   anchor.insertAdjacentElement('afterend',box);
+  }
+  box.textContent='Diagnostic indicateurs · 050\n'+d.events.join('\n');
+ }catch(_){/* Timing diagnostics cannot interrupt normal chart calculations. */}
+}
 function cjMaybeCalculate(o){
  if(o.cjLoading||!o.data.length||getComputedStyle(o.el).display==='none')return;
  const ids=CJ_ENGINE_IDS.filter(id=>cjPermitted(id)&&o.el.querySelector('[data-x="'+id+'"]')?.checked);
- if(!ids.length)return;
+ cjCalcDiag(o,'Chandelles prêtes',String(o.data.length)+' barres');
+ if(!ids.length){cjCalcDiag(o,'Attente des droits ou de la sélection');return;}
  const key=cjSnapshot(o), now=Date.now();
- if(o.cjCalcInFlight||now<(o.cjCalcRetryAt||0)||now-(o.cjCalcAt||0)<12000)return;
+ if(o.cjCalcInFlight){cjCalcDiag(o,'Attente calcul en cours');return;}
+ if(now<(o.cjCalcRetryAt||0)){cjCalcDiag(o,'Pause réponse serveur',Math.ceil((o.cjCalcRetryAt-now)/1000)+' s');return;}
+ if(now-(o.cjCalcAt||0)<12000){cjCalcDiag(o,'Pause cadence',Math.ceil((12000-now+(o.cjCalcAt||0))/1000)+' s');return;}
  const generation=o.cjCalcGeneration||0,closedFingerprint=cjClosedFingerprint(o.data,o.interval); o.cjCalcAt=now;o.cjCalcInFlight=true;
  const candles=o.data.slice(-600).map(({time,open,high,low,close,volume})=>({time,open,high,low,close,volume:Number(volume)||0}));
  // Never apply truncated output to different candle indices.
- if(candles.length!==o.data.length){o.cjCalcInFlight=false;return;}
+ if(candles.length!==o.data.length){cjCalcDiag(o,'Fenêtre de données invalide');o.cjCalcInFlight=false;return;}
+ cjCalcDiag(o,'Envoi',String(ids.length)+' indicateur(s)');
  cjRpc('calculate',{ids,interval:o.interval,candles,symbol:o.el.querySelector('.sym').value}).then(m=>{
-  if(generation!==(o.cjCalcGeneration||0))return;
+  if(generation!==(o.cjCalcGeneration||0)){cjCalcDiag(o,'Réponse ancien graphique');return;}
+  cjCalcDiag(o,'Réponse 200',String(Date.now()-now)+' ms');
   if(key!==cjSnapshot(o)){
+   cjCalcDiag(o,'Instantané périmé');
    // A live candle can advance the first snapshot after switching charts. Retry
    // once promptly; never apply the stale result or accelerate normal live polling.
    if(!o.cjServerSnapshot&&o.cjCalcInitialRetryGeneration!==generation){
@@ -131,10 +163,12 @@ function cjMaybeCalculate(o){
    return;
   }
   if(m?.version!=='1'||m.interval!==o.interval||m.candleCount!==candles.length||m.lastTime!==candles.at(-1).time||
-       !m.results||Object.keys(m.results).length!==ids.length||ids.some(id=>!Object.hasOwn(m.results,id)||!cjPermitted(id)))return;
-  if(ids.includes('cipher')&&o.el.querySelector('[data-x="cipher"]')?.checked&&cjReconcileCipher(o,m.results.cipher,closedFingerprint))return;
+       !m.results||Object.keys(m.results).length!==ids.length||ids.some(id=>!Object.hasOwn(m.results,id)||!cjPermitted(id))){cjCalcDiag(o,'Réponse non conforme');return;}
+  if(ids.includes('cipher')&&o.el.querySelector('[data-x="cipher"]')?.checked&&cjReconcileCipher(o,m.results.cipher,closedFingerprint)){cjCalcDiag(o,'Réconciliation Cipher');return;}
   o.cjServerSnapshot=key;o.cjServerResults=m.results;o.cjClosedFingerprint=closedFingerprint;cjRenderLayers(o);
+  cjCalcDiag(o,'Rendu terminé');
  }).catch(err=>{
+  if(generation===(o.cjCalcGeneration||0))cjCalcDiag(o,'Erreur',(/^ACCESS_\d{3}$/.test(err.message)?err.message:err.message==='TIMEOUT'?'TIMEOUT':'CLIENT')+' · '+String(Date.now()-now)+' ms');
   // Respect the server's Retry-After, including when the user changes charts.
   // A transient two-second concurrency rejection need not wait a full cadence.
   if(err.message==='ACCESS_429'){
