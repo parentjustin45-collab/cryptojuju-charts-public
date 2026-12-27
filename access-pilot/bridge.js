@@ -136,7 +136,7 @@ function cjCalcDiag(o,stage,detail=''){
    Object.assign(box.style,{whiteSpace:'pre-line',fontSize:'11px',lineHeight:'1.4',color:'#9bafaa',border:'1px solid #23452d',borderRadius:'7px',padding:'7px',margin:'6px 0'});
    anchor.insertAdjacentElement('afterend',box);
   }
-  box.textContent='Diagnostic indicateurs · 052\n'+d.events.join('\n');
+  box.textContent='Diagnostic indicateurs · 053\n'+d.events.join('\n');
  }catch(_){/* Timing diagnostics cannot interrupt normal chart calculations. */}
 }
 // Coalesce rapid manual activations. Keep existing authorized results while
@@ -157,12 +157,49 @@ function cjIndicatorSelectionChanged(o,input){
   o.cjCalcSelectionTimer=null;cjMaybeCalculate(o);
  },Math.max(0,o.cjCalcSelectionDueAt-now));
 }
+// During initial Bitunix history-to-LIVE alignment, do not calculate an
+// indicator window known to be missing the current candle. This is bounded
+// per load, and never delays the candle feed or a complete historical window.
+const CJ_INITIAL_LIVE_WAIT_MS=2200;
+function cjClearInitialLiveWait(o){
+ clearTimeout(o.cjInitialLiveTimer);
+ o.cjInitialLiveTimer=null;o.cjInitialLiveWait=null;
+}
+function cjHasCurrentCandle(o,now=Date.now()){
+ return o.data.at(-1)?.time===bucketTime(Math.floor(now/1000),o.interval);
+}
+function cjStartInitialLiveWait(o,source){
+ cjClearInitialLiveWait(o);
+ if(!String(source||'').startsWith('Bitunix')||!o.data.length||cjHasCurrentCandle(o))return;
+ const token=o.loadToken;
+ o.cjInitialLiveWait={token,deadline:Date.now()+CJ_INITIAL_LIVE_WAIT_MS};
+ o.cjInitialLiveTimer=setTimeout(()=>{
+  if(o.loadToken!==token||o.cjInitialLiveWait?.token!==token)return;
+  o.cjInitialLiveTimer=null;
+  cjMaybeCalculate(o);
+ },CJ_INITIAL_LIVE_WAIT_MS);
+}
+function cjWaitingInitialLive(o,now){
+ const wait=o.cjInitialLiveWait;
+ if(!wait)return false;
+ if(wait.token!==o.loadToken){cjClearInitialLiveWait(o);return false;}
+ if(cjHasCurrentCandle(o,now)||now>=wait.deadline){
+  cjCalcDiag(o,cjHasCurrentCandle(o,now)?'Fenêtre LIVE prête':'Délai LIVE atteint');
+  cjClearInitialLiveWait(o);return false;
+ }
+ cjCalcDiag(o,'Attente première chandelle LIVE');return true;
+}
+function cjInitialLiveArrived(o){
+ // Called only after an accepted exchange update has changed the data.
+ if(o.cjInitialLiveWait?.token===o.loadToken&&cjHasCurrentCandle(o))cjMaybeCalculate(o);
+}
 function cjMaybeCalculate(o){
  if(o.cjLoading||!o.data.length||getComputedStyle(o.el).display==='none')return;
  const ids=CJ_ENGINE_IDS.filter(id=>cjPermitted(id)&&o.el.querySelector('[data-x="'+id+'"]')?.checked);
  cjCalcDiag(o,'Chandelles prêtes',String(o.data.length)+' barres');
  if(!ids.length){cjClearSelectionRequest(o);cjCalcDiag(o,'Attente des droits ou de la sélection');return;}
  const key=cjSnapshot(o), now=Date.now();
+ if(cjWaitingInitialLive(o,now))return;
  const snapshotLost=!!o.cjServerSnapshot&&o.cjServerSnapshot!==key;
  // A response already covering every selected indicator needs no extra call.
  if(o.cjCalcSelectionPending&&!o.cjCalcInFlight&&o.cjServerSnapshot===key&&ids.every(id=>Object.hasOwn(o.cjServerResults||{},id)))cjClearSelectionRequest(o);
